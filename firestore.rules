@@ -1,0 +1,175 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidClubEvent(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 60 &&
+        data.category is string && data.category in ['HIKE', 'CAMP', 'SOCIAL'] &&
+        data.eventDate is string && data.eventDate.size() >= 1 && data.eventDate.size() <= 40 &&
+        data.meetingPoint is string && data.meetingPoint.size() >= 1 && data.meetingPoint.size() <= 100 &&
+        data.leaderPhone is string && data.leaderPhone.size() <= 30 &&
+        data.capacity is int && data.capacity >= 1 && data.capacity <= 500 &&
+        data.tiers is list && data.tiers.size() <= 6 &&
+        (data.tiers.size() == 0 || data.tiers[0] is string) &&
+        data.disclaimerText is string && data.disclaimerText.size() <= 500 &&
+        data.noticeExtra is string && data.noticeExtra.size() <= 400 &&
+        data.status is string && data.status in ['ACTIVE', 'COMPLETED', 'ARCHIVED'] &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRegistration(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.eventId is string && isValidId(data.eventId) &&
+        data.eventTitle is string && data.eventTitle.size() >= 1 && data.eventTitle.size() <= 60 &&
+        data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 40 &&
+        data.realName is string && data.realName.size() >= 1 && data.realName.size() <= 30 &&
+        data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 25 &&
+        data.tierName is string && data.tierName.size() >= 1 && data.tierName.size() <= 40 &&
+        data.amountYuan is int && data.amountYuan >= 0 && data.amountYuan <= 100000 &&
+        data.status is string && data.status in ['PENDING', 'PAID', 'EXPIRED', 'REFUNDED'] &&
+        data.disclaimerAccepted is bool &&
+        data.checkedIn is bool &&
+        data.expiresAtMillis is int && data.expiresAtMillis >= 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOrganizerLead(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+        data.channel is string && data.channel in ['小红书', '私域群', '闲鱼', '朋友推荐'] &&
+        data.activityType is string && data.activityType in ['户外徒步', '露营', '读书会', '红娘交友', '其他'] &&
+        data.frequency is string && data.frequency.size() <= 40 &&
+        data.currentTool is string && data.currentTool.size() <= 60 &&
+        data.willingStatus is string && data.willingStatus in ['CONTACTED', 'INTERESTED', 'WILLING_TRY', 'DECLINED'] &&
+        data.notes is string && data.notes.size() <= 300 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/events/{eventId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(eventId);
+      allow create: if isOwner(userId) &&
+        isValidId(eventId) &&
+        incoming().keys().hasAll([
+          'userId', 'title', 'category', 'eventDate', 'meetingPoint',
+          'leaderPhone', 'capacity', 'tiers', 'disclaimerText',
+          'noticeExtra', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'title', 'category', 'eventDate', 'meetingPoint',
+          'leaderPhone', 'capacity', 'tiers', 'disclaimerText',
+          'noticeExtra', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidClubEvent(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(eventId) &&
+        isValidClubEvent(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        existing().status != 'ARCHIVED' &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'eventDate', 'meetingPoint',
+          'leaderPhone', 'capacity', 'tiers', 'disclaimerText',
+          'noticeExtra', 'status', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(eventId);
+    }
+
+    match /users/{userId}/registrations/{regId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(regId);
+      allow create: if isOwner(userId) &&
+        isValidId(regId) &&
+        incoming().keys().hasAll([
+          'userId', 'eventId', 'eventTitle', 'nickname', 'realName',
+          'phone', 'tierName', 'amountYuan', 'status', 'disclaimerAccepted',
+          'checkedIn', 'expiresAtMillis', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'eventId', 'eventTitle', 'nickname', 'realName',
+          'phone', 'tierName', 'amountYuan', 'status', 'disclaimerAccepted',
+          'checkedIn', 'expiresAtMillis', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidRegistration(incoming(), userId) &&
+        exists(/databases/$(database)/documents/users/$(userId)/events/$(incoming().eventId));
+      allow update: if isOwner(userId) &&
+        isValidId(regId) &&
+        isValidRegistration(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().eventId == existing().eventId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          (
+            existing().status == 'PENDING' &&
+            incoming().status in ['PAID', 'EXPIRED'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          (
+            existing().status == 'PAID' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'checkedIn', 'updatedAt']) &&
+            incoming().status in ['PAID', 'REFUNDED']
+          ) ||
+          (
+            existing().status == 'EXPIRED' &&
+            incoming().status == 'PENDING' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'expiresAtMillis', 'updatedAt'])
+          )
+        );
+      allow delete: if isOwner(userId) && isValidId(regId);
+    }
+
+    match /users/{userId}/leads/{leadId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(leadId);
+      allow create: if isOwner(userId) &&
+        isValidId(leadId) &&
+        incoming().keys().hasAll([
+          'userId', 'name', 'channel', 'activityType', 'frequency',
+          'currentTool', 'willingStatus', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'name', 'channel', 'activityType', 'frequency',
+          'currentTool', 'willingStatus', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidOrganizerLead(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(leadId) &&
+        isValidOrganizerLead(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'channel', 'activityType', 'frequency',
+          'currentTool', 'willingStatus', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(leadId);
+    }
+  }
+}

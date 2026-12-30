@@ -1,0 +1,6 @@
+{
+  "name": "领队通",
+  "description": "同城兴趣社群与户外领队MVP助手：管理多规格活动名额与15分钟锁位释放、导出对账单、生成上车通知文案及主理人访谈验证表。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

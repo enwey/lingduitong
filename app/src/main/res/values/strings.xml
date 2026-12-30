@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">领队通</string>
+    <string name="app_tagline">同城主理人 · 名额锁位 · 合规对账</string>
+    <string name="nav_events">活动</string>
+    <string name="nav_orders">对账</string>
+    <string name="nav_validation">验证</string>
+    <string name="sign_in_google">使用 Google 账号登录</string>
+    <string name="sign_in_subtitle">数据按账号隔离云端保存，换手机不丢失活动名单与访谈记录</string>
+    <string name="sign_out">退出登录</string>
+    <string name="create_event">发布活动</string>
+    <string name="load_demo_event">载入演示活动</string>
+    <string name="copy_notice">复制上车通知</string>
+    <string name="share_notice">分享到微信/系统</string>
+    <string name="export_csv">导出 CSV 对账单</string>
+    <string name="release_expired">释放超时锁位</string>
+    <string name="add_registration">模拟新报名 (锁15分钟)</string>
+    <string name="add_lead">记录新主理人</string>
+    <string name="copy_outreach">复制私信破冰话术</string>
+    <string name="compliance_banner">资金由主理人自有合规商户/分账收款，本工具仅提供报名管理与对账，不经手二清。</string>
+</resources>

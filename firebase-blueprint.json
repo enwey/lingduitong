@@ -1,0 +1,242 @@
+{
+  "entities": {
+    "ClubEvent": {
+      "title": "ClubEvent",
+      "description": "Local outdoor or interest club event managed by an organizer with multi-spec tiers and disclaimer.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Event title (1-60 chars)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["HIKE", "CAMP", "SOCIAL"],
+          "description": "Event category mapped to visual template."
+        },
+        "eventDate": {
+          "type": "string",
+          "description": "Event start date and time text."
+        },
+        "meetingPoint": {
+          "type": "string",
+          "description": "Pickup or gathering location."
+        },
+        "leaderPhone": {
+          "type": "string",
+          "description": "Organizer contact phone for boarding notices."
+        },
+        "capacity": {
+          "type": "integer",
+          "description": "Total seat capacity (1-500)."
+        },
+        "tiers": {
+          "type": "array",
+          "description": "Bounded list (max 6) of ticket spec strings formatted as name|priceYuan|quota."
+        },
+        "disclaimerText": {
+          "type": "string",
+          "description": "Activity liability disclaimer confirmed by participants."
+        },
+        "noticeExtra": {
+          "type": "string",
+          "description": "Extra boarding reminder tips such as gear or late policy."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "COMPLETED", "ARCHIVED"],
+          "description": "Event lifecycle state."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "category",
+        "eventDate",
+        "meetingPoint",
+        "leaderPhone",
+        "capacity",
+        "tiers",
+        "disclaimerText",
+        "noticeExtra",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "Participant booking order with 15-minute payment lock expiration and check-in state.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner organizer UID."
+        },
+        "eventId": {
+          "type": "string",
+          "description": "Referenced ClubEvent document ID."
+        },
+        "eventTitle": {
+          "type": "string",
+          "description": "Denormalized event title for orders tab."
+        },
+        "nickname": {
+          "type": "string",
+          "description": "Participant chat nickname."
+        },
+        "realName": {
+          "type": "string",
+          "description": "Participant real name for roster and CSV reconciliation."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Participant contact phone (masked in list view)."
+        },
+        "tierName": {
+          "type": "string",
+          "description": "Selected ticket spec name."
+        },
+        "amountYuan": {
+          "type": "integer",
+          "description": "Order fee in whole RMB yuan."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "PAID", "EXPIRED", "REFUNDED"],
+          "description": "Order payment state."
+        },
+        "disclaimerAccepted": {
+          "type": "boolean",
+          "description": "Whether participant accepted the activity disclaimer."
+        },
+        "checkedIn": {
+          "type": "boolean",
+          "description": "Whether participant boarded/checked in."
+        },
+        "expiresAtMillis": {
+          "type": "integer",
+          "description": "Unix epoch millis when 15-minute unpaid seat lock expires."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "eventId",
+        "eventTitle",
+        "nickname",
+        "realName",
+        "phone",
+        "tierName",
+        "amountYuan",
+        "status",
+        "disclaimerAccepted",
+        "checkedIn",
+        "expiresAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrganizerLead": {
+      "title": "OrganizerLead",
+      "description": "Step-1 customer validation interview log for tracking 10 target community organizers.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Organizer nickname or account handle."
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["小红书", "私域群", "闲鱼", "朋友推荐"],
+          "description": "Acquisition channel."
+        },
+        "activityType": {
+          "type": "string",
+          "enum": ["户外徒步", "露营", "读书会", "红娘交友", "其他"],
+          "description": "Organizer's primary event category."
+        },
+        "frequency": {
+          "type": "string",
+          "description": "Activity cadence and typical headcount."
+        },
+        "currentTool": {
+          "type": "string",
+          "description": "How they currently track signups and reconcile payments."
+        },
+        "willingStatus": {
+          "type": "string",
+          "enum": ["CONTACTED", "INTERESTED", "WILLING_TRY", "DECLINED"],
+          "description": "Trial willingness validation status."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Interview summary and objections."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "channel",
+        "activityType",
+        "frequency",
+        "currentTool",
+        "willingStatus",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/events/{eventId}": {
+      "schema": { "$ref": "ClubEvent" },
+      "description": "Per-organizer club events with multi-spec tiers and boarding notice details."
+    },
+    "/users/{userId}/registrations/{regId}": {
+      "schema": { "$ref": "Registration" },
+      "description": "Per-organizer participant orders including PII, 15-min lock expiration, and check-in state."
+    },
+    "/users/{userId}/leads/{leadId}": {
+      "schema": { "$ref": "OrganizerLead" },
+      "description": "Per-user validation interview logs for the 10-organizer discovery step."
+    }
+  }
+}
